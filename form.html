@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Solicitud de visita</title>
+
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 0; background:#f4f6f8; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 26px 18px; }
+    .logoContainer { text-align: center; margin-bottom: 18px; }
+    .logoContainer img { max-width: 420px; width: 100%; height: auto; }
+
+    .card { background:#fff; border-radius: 16px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+    h1 { margin: 0 0 8px; font-size: 22px; font-weight: 900; }
+    .sub { margin: 0 0 16px; color:#6b7280; font-size: 13px; line-height: 1.35; }
+
+    .sectionTitle { font-weight: 900; margin: 18px 0 10px; }
+    .formRow { display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom: 12px; }
+    .field { display:flex; flex-direction:column; gap:6px; }
+    label { font-size: 13px; color:#374151; font-weight: 800; }
+    input, select {
+      padding: 10px;
+      border:1px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      background:#fff;
+    }
+    .help { font-size: 12px; color:#6b7280; margin: 0; }
+
+    .blockTitle { font-weight: 900; margin: 0 0 10px; display:flex; align-items:center; gap:8px; }
+    .grid { display:grid; gap:10px; }
+
+    .opt {
+      border:1px solid #e5e7eb;
+      border-radius:12px;
+      padding:14px;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      cursor:pointer;
+    }
+    .opt:hover { border-color:#cbd5e1; }
+    .opt input { margin-top:4px; transform: scale(1.05); cursor:pointer; }
+
+    .optRef { border:2px solid #10b981; background:#ecfdf5; }
+
+    .meta { display:flex; flex-direction:column; gap:6px; width: 100%; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+
+    .pill {
+      font-size:12px;
+      background:#eef2f7;
+      padding:3px 8px;
+      border-radius:999px;
+      display:inline-block;
+    }
+
+    .link {
+      font-size: 13px;
+      word-break: break-all;
+      color:#2563eb;
+      text-decoration:none;
+    }
+    .link:hover { text-decoration:underline; }
+
+    .actions { margin-top: 18px; display:flex; gap:10px; justify-content:flex-end; }
+    button {
+      padding: 10px 16px;
+      border:0;
+      border-radius: 10px;
+      font-weight: 900;
+      cursor:pointer;
+      background:#111827;
+      color:#fff;
+    }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    .btn2 { background:#e5e7eb; color:#111827; }
+
+    .msg { margin-top: 12px; font-size: 13px; font-weight: 800; }
+    .err { color:#b91c1c; }
+    .ok { color:#047857; }
+
+    .loading {
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      color:#6b7280;
+      font-size:13px;
+      font-weight:800;
+      margin-top: 10px;
+    }
+    .dot {
+      width:8px; height:8px; border-radius:999px; background:#9ca3af;
+      animation: pulse 1s infinite ease-in-out;
+    }
+    .dot:nth-child(2){ animation-delay: .15s; }
+    .dot:nth-child(3){ animation-delay: .30s; }
+    @keyframes pulse { 0%,100%{ opacity:.25 } 50%{ opacity:1 } }
+
+    @media (max-width: 720px) {
+      .formRow { grid-template-columns: 1fr; }
+      .actions { flex-direction:column; }
+      button { width:100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <!-- LOGO (pon logo.png en la misma carpeta) -->
+    <div class="logoContainer">
+      <img src="logo InmoAI.png" alt="InmoAI Automations">
+    </div>
+
+    <div class="card">
+      <h1>Solicitud de visita</h1>
+      <p class="sub">
+        Completa tus datos, elige día y hora, y selecciona el piso que quieres visitar.
+      </p>
+
+      <!-- CONTACTO -->
+      <div class="sectionTitle">Datos de contacto</div>
+      <div class="formRow">
+        <div class="field">
+          <label for="name">Nombre completo</label>
+          <input id="name" type="text" placeholder="Ej. Juan Pérez" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="phone">Teléfono</label>
+          <input id="phone" type="tel" placeholder="Ej. +34 600 000 000" autocomplete="tel">
+        </div>
+      </div>
+
+      <!-- VISITA -->
+      <div class="sectionTitle">Visita</div>
+      <div class="formRow">
+        <div class="field">
+          <label for="visitDate">Día de visita</label>
+          <input id="visitDate" type="date">
+          <p class="help" id="dateHelp">Elige un día a partir de mañana.</p>
+        </div>
+        <div class="field">
+          <label for="visitTime">Hora de visita</label>
+          <select id="visitTime">
+            <option value="">Selecciona una hora</option>
+          </select>
+          <p class="help" id="timeHelp">Horario orientativo. Confirmaremos disponibilidad.</p>
+        </div>
+      </div>
+
+      <!-- PISOS -->
+      <div class="sectionTitle">Selecciona el piso para la visita</div>
+
+      <div id="loading" class="loading" style="display:none;">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        Cargando pisos…
+      </div>
+
+      <div id="refBlock" style="display:none; margin-top: 8px;">
+        <div class="blockTitle">🏡 Piso solicitado</div>
+        <div id="refCard"></div>
+      </div>
+
+      <div id="sugBlock" style="margin-top: 18px;">
+        <div class="blockTitle" id="sugTitle">🔵 Pisos sugeridos</div>
+        <div id="sugList" class="grid"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn2" id="clear" type="button">Quitar selección</button>
+        <button id="submit" type="button" disabled>Enviar solicitud</button>
+      </div>
+
+      <div id="msg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================
+    // CONFIG CONECTIVIDAD N8N
+    // =========================
+    const N8N_BASE = "https://TU-N8N-DOMINIO"; // <-- CAMBIA ESTO
+    const DATA_ENDPOINT = `${N8N_BASE}/webhook/inmo-form-data`;     // GET
+    const SUBMIT_ENDPOINT = `${N8N_BASE}/webhook/inmo-form-submit`; // POST
+
+    // =========================
+    // HELPERS
+    // =========================
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function showMsg(text, ok=false) {
+      $("msg").textContent = text;
+      $("msg").className = `msg ${ok ? "ok" : "err"}`;
+    }
+
+    function setLoading(on) {
+      $("loading").style.display = on ? "inline-flex" : "none";
+    }
+
+    // =========================
+    // URL PARAMS
+    // =========================
+    const params = new URLSearchParams(location.search);
+    const token = params.get("token");     // requerido
+    const refFromUrl = params.get("ref");  // opcional
+
+    if (!token) {
+      showMsg("Falta el parámetro token en la URL.", false);
+      // Bloqueamos envío para evitar estados raros
+      $("submit").disabled = true;
+    }
+
+    // =========================
+    // VISIT DATE / TIME
+    // =========================
+    function setMinDateTomorrow() {
+      const today = new Date();
+      const min = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+      const yyyy = min.getFullYear();
+      const mm = String(min.getMonth() + 1).padStart(2, "0");
+      const dd = String(min.getDate()).padStart(2, "0");
+      $("visitDate").min = `${yyyy}-${mm}-${dd}`;
+    }
+
+    function fillTimeSlots() {
+      const sel = $("visitTime");
+      const slots = [
+        "09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00",
+        "16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30"
+      ];
+      for (const t of slots) {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t;
+        sel.appendChild(opt);
+      }
+    }
+
+    // =========================
+    // DATA + RENDER
+    // =========================
+    let selectedKey = null;
+    let allOptions = []; // normalizadas (primary + suggested sin duplicados)
+
+    function keyOf(p) { return `${p.ref}||${p.code}||${p.url}`; }
+
+    function updateSubmitState() {
+      $("submit").disabled = !selectedKey;
+    }
+
+    function renderCard(p, { highlight=false } = {}) {
+      const k = keyOf(p);
+      const checked = selectedKey === k;
+
+      const div = document.createElement("div");
+      div.className = `opt ${highlight ? "optRef" : ""}`;
+      div.innerHTML = `
+        <input type="radio" name="piso" ${checked ? "checked" : ""} />
+        <div class="meta">
+          <div class="row">
+            <span class="pill">Referencia: <b>${escapeHtml(p.ref)}</b></span>
+            <span class="pill">Código: <b>${escapeHtml(p.code)}</b></span>
+          </div>
+          <a class="link" href="${escapeHtml(p.url)}" target="_blank" rel="noreferrer">${escapeHtml(p.url)}</a>
+        </div>
+      `;
+
+      const radio = div.querySelector("input");
+
+      function selectThis() {
+        selectedKey = k;
+        updateSubmitState();
+        renderAll(); // re-render para reflejar checks
+      }
+
+      radio.addEventListener("change", selectThis);
+
+      div.addEventListener("click", (e) => {
+        if (e.target.tagName.toLowerCase() === "a" || e.target.tagName.toLowerCase() === "input") return;
+        radio.checked = true;
+        radio.dispatchEvent(new Event("change"));
+      });
+
+      return div;
+    }
+
+    function renderAll(primary, suggested) {
+      // título correcto de sugeridos
+      $("sugTitle").innerHTML = primary ? "🔵 Otros pisos sugeridos" : "🔵 Pisos sugeridos";
+
+      // dedupe y evitar duplicar primary en suggested
+      const seen = new Set();
+      const norm = [];
+
+      let primaryKey = null;
+      if (primary) {
+        primaryKey = keyOf(primary);
+        if (!seen.has(primaryKey)) {
+          seen.add(primaryKey);
+          norm.push({ ...primary, group: "primary" });
+        }
+      }
+
+      for (const p of (suggested || [])) {
+        const k = keyOf(p);
+        if (primaryKey && k === primaryKey) continue;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        norm.push({ ...p, group: "suggested" });
+      }
+
+      allOptions = norm;
+
+      // primary block
+      if (primary) {
+        $("refBlock").style.display = "block";
+        $("refCard").innerHTML = "";
+        // preselección automática del solicitado si no hay selección previa
+        if (!selectedKey) selectedKey = primaryKey;
+        $("refCard").appendChild(renderCard(primary, { highlight:true }));
+      } else {
+        $("refBlock").style.display = "none";
+        // si selección no existe (p.ej. recarga), limpiar
+        if (selectedKey && !norm.some(p => keyOf(p) === selectedKey)) selectedKey = null;
+      }
+
+      // suggested list
+      $("sugList").innerHTML = "";
+      const sug = norm.filter(x => x.group === "suggested");
+
+      if (sug.length === 0) {
+        const p = document.createElement("p");
+        p.className = "help";
+        p.textContent = "No hay sugerencias disponibles en este momento.";
+        $("sugList").appendChild(p);
+      } else {
+        sug.forEach(p => $("sugList").appendChild(renderCard(p)));
+      }
+
+      updateSubmitState();
+    }
+
+    async function loadFromN8N() {
+      if (!token) return;
+
+      setLoading(true);
+      showMsg(""); // limpia mensajes
+
+      try {
+        const url = new URL(DATA_ENDPOINT);
+        url.searchParams.set("token", token);
+        if (refFromUrl) url.searchParams.set("ref", refFromUrl);
+
+        const res = await fetch(url.toString(), { method: "GET" });
+        if (!res.ok) throw new Error(`GET data failed (${res.status})`);
+
+        const data = await res.json();
+
+        // Esperado desde n8n:
+        // data.primary: {ref,url,code} | null
+        // data.suggested: [{ref,url,code}, ...]
+        const primary = data.primary || null;
+        const suggested = Array.isArray(data.suggested) ? data.suggested : [];
+
+        renderAll(primary, suggested);
+      } catch (e) {
+        console.error(e);
+        showMsg("No se pudo cargar la lista de pisos. Inténtalo más tarde.", false);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // =========================
+    // SUBMIT -> N8N
+    // =========================
+    async function submitToN8N() {
+      showMsg("");
+
+      const name = $("name").value.trim();
+      const phone = $("phone").value.trim();
+      const visitDate = $("visitDate").value;
+      const visitTime = $("visitTime").value;
+
+      if (!name || !phone) return showMsg("Completa nombre y teléfono.");
+      if (!visitDate || !visitTime) return showMsg("Selecciona día y hora de visita.");
+      if (!selectedKey) return showMsg("Selecciona un piso para la visita.");
+
+      const selected = allOptions.find(p => keyOf(p) === selectedKey);
+      if (!selected) return showMsg("No se pudo identificar el piso seleccionado. Recarga la página.");
+
+      $("submit").disabled = true;
+      setLoading(true);
+
+      try {
+        const url = new URL(SUBMIT_ENDPOINT);
+        url.searchParams.set("token", token);
+
+        const payload = {
+          name,
+          phone,
+          visitDate,
+          visitTime,
+          ref: refFromUrl || null,
+          selected: { ref: selected.ref, code: selected.code, url: selected.url }
+        };
+
+        const res = await fetch(url.toString(), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error(`POST submit failed (${res.status})`);
+
+        showMsg("Perfecto. Hemos recibido tu solicitud. Te contactaremos para confirmar.", true);
+      } catch (e) {
+        console.error(e);
+        showMsg("No se pudo enviar la solicitud. Inténtalo de nuevo.", false);
+        // re-habilitar
+        updateSubmitState();
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // =========================
+    // INIT
+    // =========================
+    setMinDateTomorrow();
+    fillTimeSlots();
+
+    $("clear").addEventListener("click", () => {
+      selectedKey = null;
+      // re-render a partir del último estado (si existe)
+      // si aún no hay datos, solo desactiva submit
+      $("refCard").innerHTML = "";
+      $("sugList").innerHTML = "";
+      // recargamos desde n8n para evitar inconsistencias
+      loadFromN8N();
+    });
+
+    $("submit").addEventListener("click", submitToN8N);
+
+    loadFromN8N();
+  </script>
+</body>
+</html>
